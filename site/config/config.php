@@ -85,19 +85,56 @@ return [
     'tobimori.seo' => $seoOptions,
     'panel' => [
         'menu' => [
-            // The site view, labeled "Pages" in the sidebar: its first
-            // and default tab (Pages) lists all top-level pages, the
-            // later tabs hold the site title (Settings) and the SEO
-            // defaults. Page views belong to the site area too, so
-            // $current === 'site' alone is not enough — the path check
-            // keeps the entry dark while a page view is open (those
-            // highlight their own entries, e.g. "Offices").
+            // The site area's two views (see the panel-views plugin),
+            // each with its own sidebar entry: "Site" opens /panel/site
+            // on its Overview tab (placeholder; then the site title and
+            // Metadata & SEO); the Pages
+            // tab is not offered there. "Pages" opens /panel/pages, the
+            // pages list without a tab bar. Both are plain links into
+            // the core site area, so the native permissions apply
+            // unchanged — editors see read-only forms
+            // (`site.update: false`). The path checks keep both entries
+            // dark while a page view is open (page views belong to the
+            // site area too and highlight their own entries, e.g.
+            // "Offices"), with one exception: "Pages" also highlights on
+            // top-level page views that have no entry of their own
+            // (e.g. pages/test-page) — the same rule that adds the
+            // "Pages" breadcrumb crumb in the panel-views plugin. Channel
+            // pages (pages/blog, pages/projects, …) keep highlighting
+            // their own entry. The id `site-settings` is custom; `site`
+            // is the core menu entry, relabeled here.
+            'site-settings' => [
+                'label' => 'Site',
+                'icon'  => 'home',
+                'link'  => 'site',
+                'current' => fn (string|null $current): bool =>
+                    preg_match('#^panel/site(/|$)#', kirby()->path()) === 1,
+            ],
             'site' => [
                 'label' => 'Pages',
-                'link' => 'site',
-                'current' => fn (string|null $current): bool =>
-                    $current === 'site' &&
-                    preg_match('#^panel(/site(?:/|$)|$)#', kirby()->path()) === 1,
+                'icon'  => 'page',
+                'link'  => 'pages',
+                'current' => function (string|null $current): bool {
+                    // the Pages view itself or a top-level page view
+                    if (preg_match('#^panel/pages(/[^/]+)?$#', kirby()->path()) !== 1) {
+                        return false;
+                    }
+
+                    // a page view with its own entry (a channel page)
+                    // highlights that entry instead
+                    foreach (kirby()->option('panel.menu', []) as $entry) {
+                        if (
+                            is_array($entry) === true &&
+                            ($entry['link'] ?? null) !== 'pages' &&
+                            ($entry['current'] ?? null) instanceof Closure &&
+                            $entry['current']($current) === true
+                        ) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                },
             ],
             // Channel pages (projects, references, offices, products).
             // Each entry links to the channel page's own Panel view —

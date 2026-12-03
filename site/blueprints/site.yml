@@ -6,11 +6,11 @@ fields:
     label: Site title
 
   # The pages overview: all top-level pages, on the first tab of the
-  # site view. Generic "Default" pages are creatable here by admins and
-  # editors alike. The required Home, Blog, Error, Projects, References,
-  # Offices and Products pages are seeded with the bash commands from the
-  # README instead — recovery is re-running those commands, never the
-  # Panel.
+  # site blueprint. Generic "Default" pages are creatable here by admins
+  # and editors alike. The required Home, Blog, Error, Projects,
+  # References, Offices and Products pages are seeded with the bash
+  # commands from the README instead — recovery is re-running those
+  # commands, never the Panel.
   pages:
     type: pagelist
     label: Pages
@@ -22,9 +22,20 @@ fields:
       except:
         - blog-post
 
+  # Placeholder content of the Site view's Overview tab (see the
+  # panel-views plugin). Info fields store no content.
+  overviewInfo:
+    type: info
+    text: "Placeholder — a site overview will live here."
+
 tabs:
-  # The first tab and default landing: the full-width pages list. The
-  # sidebar's Pages entry opens the site view right here.
+  # These tabs are shown in two Panel views (the panel-views plugin in
+  # site/plugins/panel-views picks the tabs of each by name and sets
+  # their order there): /panel/pages shows the Pages tab only, without
+  # a tab bar; /panel/site ("Site" in the sidebar) shows Overview,
+  # Settings and Metadata & SEO in that order and opens on Overview.
+  # Keep the first tab here `pages`: it is what the post-login landing
+  # falls back to if the plugin is off.
   pages:
     label: Pages
     columns:
@@ -32,9 +43,17 @@ tabs:
         width: 1/1
         fields:
           - pages
-  # Site-level settings: the site title.
-  # NOTE: planned to move to its own place later — intentionally still
-  # here (see the TODO in the README).
+  # Reserved for a site overview — placeholder only (see the
+  # overviewInfo field above).
+  overview:
+    label: Overview
+    columns:
+      main:
+        width: 1/1
+        fields:
+          - overviewInfo
+  # Site-level settings: the site title. A tab of the Site view
+  # (/panel/site), next to the Overview and SEO tabs.
   settings:
     label: Settings
     columns:
@@ -44,5 +63,4 @@ tabs:
           - title
   # SEO defaults for the whole site (meta templates, descriptions, social
   # images, robots). Pages without their own SEO fields fall back to these.
-  # NOTE: planned to move to its own view later — intentionally still here.
   seo: seo

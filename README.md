@@ -19,7 +19,7 @@ Made by a developer who worked with Craft CMS beforehand.
 - [ ] Verify deployment works (GitHub action)
 - [ ] Add Staticache back once [2.2.0](https://github.com/getkirby/staticache/pull/45) ships Kirby 6 support — then install it with Composer and replace the `cache.pages` fallback from the [Caching](#caching) section.
 - [ ] Replace `tobimori/kirby-seo ^3.0@rc` with the stable release once it ships.
-- [ ] Move the site settings input (site title, currently the **Settings** tab on the Dashboard/site view) out to its own place — same follow-up as moving the **Metadata & SEO** tab out of the site view (see the notes in `site/blueprints/site.yml`).
+- [x] Site-level settings and the SEO defaults have their own sidebar entry: the local `mandrasch/panel-views` plugin serves the Pages view (`/panel/pages`, the pages list without a tab bar) and the Site view (`/panel/site`, opened on an Overview placeholder; tab bar with Overview / Settings / Metadata & SEO) — see the [Plugins](#plugins) table.
 - [ ] compare SEO solutions, e.g. https://github.com/bnomei/kirby-seo
 - [ ] multi-language; or not needed? enable optionally?
 - [ ] simplestats?
@@ -100,7 +100,7 @@ This will open https://kirby-v6-ddev-demo.ddev.site in your browser. Have fun!
 
 **No seeding needed for roles.** The `editor` role exists automatically — every file in `site/blueprints/users/*.yml` registers a role. Users themselves are created in the Panel: the first one becomes the admin, an editor can be added afterwards (Users area → Add).
 
-**Creation rights.** Both admins and editors can create generic **Default** pages from the **Pages** tab of the site view. The required **Home**, **Blog**, **Error**, **Projects**, **References**, **Offices** and **Products** pages are never created in the Panel: they are seeded with the commands in [Create the required pages](#2-create-the-required-pages), and recovery means re-running them (locally or via SSH on the server). The channel pages (**Blog**, **Projects**, **References**, **Offices** and **Products**) themselves stay locked (creation admin-only as defense in depth, deletion locked for everyone).
+**Creation rights.** Both admins and editors can create generic **Default** pages from the **Pages** view (`/panel/pages`). The required **Home**, **Blog**, **Error**, **Projects**, **References**, **Offices** and **Products** pages are never created in the Panel: they are seeded with the commands in [Create the required pages](#2-create-the-required-pages), and recovery means re-running them (locally or via SSH on the server). The channel pages (**Blog**, **Projects**, **References**, **Offices** and **Products**) themselves stay locked (creation admin-only as defense in depth, deletion locked for everyone).
 
 **Why do I need to create required pages on first install/deploy?**
 
@@ -258,6 +258,7 @@ Kirby's cache is switched by a single environment variable (`site/config/config.
 | `distantnative/retour-for-kirby` — Redirects | Retour area: redirect rules + 404 log                                        | `site/config/retour.yml` is server-owned (ignored, excluded from deploys)                                                                                                                     |
 | `sylvainjule/backups` — Backups              | Backups area: create, download, delete ZIPs                                  | Archives in `data/storage/backups/` (excluded from deploys); temp downloads in `public/assets/backups-temp/`                                                                                  |
 | `bnomei/kirby-janitor` — Janitor             | Backup engine and `janitor` field type                                       | Required by Backups; `getkirby/cli` is a direct (non-dev) dependency of this project for that reason                                                                                          |
+| `mandrasch/panel-views` — Panel views        | Two views of the site blueprint: Pages (`/panel/pages`, pages list without a tab bar) and Site (`/panel/site`, opened on an Overview placeholder; tab bar with Overview / Settings / Metadata & SEO) | Local plugin (not Composer); picks the tabs of each view by name — keep the tab names in sync with `site.yml` and check both views after CMS updates; see `site/plugins/panel-views/index.php`                        |
 
 ## Deployment
 

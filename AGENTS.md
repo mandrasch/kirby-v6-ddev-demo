@@ -107,15 +107,39 @@ but new and edited blueprints MUST use the v6 format.
 
 ### 7. Panel navigation
 
-- There is no custom Pages area and no custom Panel plugin. The built-in site
-  view is the dashboard (titled **Dashboard** via the blueprint title in
-  `site/blueprints/site.yml`, labeled **Pages** in the sidebar): its first and
-  default tab (**Pages**) holds the pages overview (the `pages` pagelist
-  field), followed by **Settings** (the site title) and the SEO plugin's tab
-  (which is planned to move to its own view later). Channel entries do NOT
-  link to site-view tabs — they link to the channel pages' own Panel views
+- The built-in site view (`/panel/site`, titled **Dashboard** via the
+  blueprint title in `site/blueprints/site.yml`) and the Pages view
+  (`/panel/pages`) both render the same site model and the same
+  blueprint, which stays the single source of truth: its first tab
+  (**Pages**) holds the pages overview (the `pages` pagelist field),
+  followed by a placeholder **Overview** tab, **Settings** (the site
+  title) and the SEO plugin's tab.
+  The local plugin `site/plugins/panel-views` registers both views and
+  only picks the tabs of each by name, in its own order: `/panel/pages`
+  shows the Pages tab alone (no tab bar), is titled "Pages" (not
+  editable — the site title is changed in the Site view) and reads
+  "Site > Pages" in
+  the breadcrumb; `/panel/site` shows Overview,
+  Settings and Metadata & SEO and opens on the Overview placeholder.
+  The sidebar entries in
+  `site/config/config.php` are the navigation: **Pages** links to
+  `pages`, **Site** links to `site`. Renaming a tab in `site.yml` MUST be
+  mirrored in the plugin — a renamed tab silently drops out of its view.
+  The plugin overrides `tabs()`, `tab()` and the page view's `breadcrumb()`
+  of Kirby's `@unstable` Panel PHP layer: check both views and a page view
+  after every `composer update getkirby/cms`.
+  Channel entries do NOT
+  link to site views — they link to the channel pages' own Panel views
   (`pages/<slug>`). Do not create a content page just to get a Panel menu
   entry.
+- Page-view breadcrumbs: a top-level page without a sidebar entry of its
+  own reads "Site > Pages > <Page>", and the **Pages** sidebar entry
+  highlights on it. Channel pages, which have a `panel.menu` entry linking
+  to their view, keep Kirby's default ("Site > Projects" for the channel
+  page, "Site > Projects > <Entry>" for its entries) and highlight their
+  own entry. Both rules are derived from `site/config/config.php` (any
+  menu entry linking to `pages/<slug>`), so a channel set change needs no
+  plugin edit.
 - The Blog menu entry and the four channel entries (Projects, References,
   Offices, Products) link to their pages' Panel views (`pages/blog`,
   `pages/projects`, …) and are defined in `site/config/config.php`. Each only
@@ -150,6 +174,7 @@ but new and edited blueprints MUST use the v6 format.
 - [ ] no `sections:`, no presets, no deprecated field aliases
 - [ ] shared `fields/` blueprints contain no hardcoded page queries
 - [ ] blueprint ↔ template ↔ snippet coverage verified
+- [ ] panel-views tab names match the tabs in `site.yml` (`pages`, `overview`, `settings`, `seo`)
 - [ ] Panel `sortBy` equals frontend sort
 - [ ] README seed commands match the required-page blueprints
 - [ ] no content, accounts, runtime, license, media or vendor files committed
